@@ -19,6 +19,28 @@ function Qty({ value, disabled, onSave }) {
   </div>
 }
 
+function NewProduct({ onAdded }) {
+  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false)
+  const add = async e => {
+    e.preventDefault()
+    const f = Object.fromEntries(new FormData(e.target))
+    setBusy(true)
+    const { data, error } = await db.rpc('add_product', { p_description: f.description, p_category: f.category, p_unit: f.unit })
+    setBusy(false)
+    if (error) return alert('Não foi possível adicionar: ' + error.message)
+    setOpen(false)
+    onAdded(data)
+  }
+  if (!open) return <button className="btn mb-2 w-full" onClick={() => setOpen(true)}>+ Novo artigo</button>
+  return <form onSubmit={add} className="mb-2 grid gap-2 rounded-lg bg-white p-3">
+    <input className="field" name="description" placeholder="Descrição do artigo" required />
+    <label>Categoria<select className="field w-full" name="category"><option>M</option><option>P</option></select></label>
+    <label>Unidade<select className="field w-full" name="unit"><option>Unidade</option><option>Kg</option></select></label>
+    <button className="btn" disabled={busy}>Adicionar</button>
+    <button type="button" className="btn2" onClick={() => setOpen(false)}>Cancelar</button>
+  </form>
+}
+
 export default function Count({ products, counts, session, sid, location, load }) {
   const [q, setQ] = useState(''), [cat, setCat] = useState(''), [filter, setFilter] = useState('todos')
   const mine = new Map(counts.filter(c => c.location === location).map(c => [c.product_id, Number(c.quantity)]))
@@ -31,6 +53,7 @@ export default function Count({ products, counts, session, sid, location, load }
     return !error
   }
   return <>
+    <NewProduct onAdded={async code => { await load(); setQ(String(code)); setCat(''); setFilter('todos') }} />
     <div className="sticky top-0 z-10 space-y-2 bg-slate-100 py-2">
       <input className="field w-full" type="search" placeholder="Procurar nome ou código" value={q} onChange={e => setQ(e.target.value)} />
       <div className="flex flex-wrap gap-2">
