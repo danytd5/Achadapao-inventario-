@@ -1,0 +1,6 @@
+@import "tailwindcss";
+body{@apply bg-slate-100 text-slate-900}
+.field{@apply rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-base focus:border-blue-900 focus:outline-none}
+.btn{@apply rounded-lg bg-blue-950 px-4 py-2 font-semibold text-white active:bg-blue-800 disabled:opacity-40}
+.btn2{@apply rounded-lg border-2 border-slate-300 bg-white px-3 py-2 font-medium}
+.on{@apply border-amber-400 bg-amber-300}
