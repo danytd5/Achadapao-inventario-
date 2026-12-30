@@ -46,6 +46,11 @@ export default function Admin(props) {
       ...(contab ? [price.get(p.id) ?? null, p.iva == null ? null : Number(p.iva)] : [])])
     const ws = XLSX.utils.aoa_to_sheet([head, ...rows])
     ws['!cols'] = head.map((h, i) => ({ wch: i === 2 ? 42 : 20 }))
+    // formato das células: o valor continua numérico (0,06 aparece como 6%)
+    if (contab) rows.forEach((_, i) => [[6, '#,##0.00## "€"'], [7, '0%']].forEach(([c, z]) => {
+      const cell = ws[XLSX.utils.encode_cell({ r: i + 1, c })]
+      if (cell?.t === 'n') cell.z = z
+    }))
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, ws, 'Folha1')
     XLSX.writeFile(wb, `Inventário ${contab ? 'contabilidade' : 'AT'} ${session.name}.xlsx`)
